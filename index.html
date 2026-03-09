@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova AI — Intelligent Workspace Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0d0e14;
+      --panel:    #111318;
+      --border:   rgba(255,255,255,0.08);
+      --border2:  rgba(255,255,255,0.05);
+      --surface:  #1a1d27;
+      --surface2: #21253a;
+      --accent:   #7c3aed;
+      --accent2:  #a855f7;
+      --cyan:     #06b6d4;
+      --green:    #10b981;
+      --yellow:   #f59e0b;
+      --red:      #ef4444;
+      --t1: rgba(255,255,255,0.92);
+      --t2: rgba(255,255,255,0.55);
+      --t3: rgba(255,255,255,0.28);
+      --user-bubble: #1e1b4b;
+      --user-border: rgba(124,58,237,0.4);
+      --code-bg: #0d1117;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--t1);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════ LOGIN ═══════════════════ */
+    .login-overlay {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #0a0010 0%, #0d0e14 50%, #050a1a 100%);
+      z-index: 999;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .login-bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .orb1 { width: 400px; height: 400px; background: rgba(124,58,237,0.15); top: -100px; left: -100px; }
+    .orb2 { width: 350px; height: 350px; background: rgba(6,182,212,0.1); bottom: -50px; right: -50px; }
+
+    .login-card {
+      background: rgba(17,19,24,0.9);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 44px 48px;
+      width: 440px;
+      position: relative;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(124,58,237,0.1);
+      backdrop-filter: blur(20px);
+    }
+
+    .nova-logo {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 30px;
+    }
+
+    .nova-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.5);
+    }
+
+    .nova-name { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+    .nova-name span { color: var(--accent2); }
+
+    .l-title { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+    .l-sub { font-size: 14px; color: var(--t2); margin-bottom: 32px; line-height: 1.5; }
+
+    .l-field { margin-bottom: 16px; }
+    .l-label { display: block; font-size: 12px; font-weight: 600; color: var(--t2); margin-bottom: 7px; letter-spacing: 0.4px; }
+
+    .l-input {
+      width: 100%; padding: 12px 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; color: var(--t1);
+      font-family: inherit; outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .l-input:focus {
+      border-color: rgba(124,58,237,0.6);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
+    }
+
+    .l-or { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+    .l-or-line { flex: 1; height: 1px; background: var(--border); }
+    .l-or span { font-size: 12px; color: var(--t3); }
+
+    .l-sso {
+      display: flex; gap: 10px; margin-bottom: 20px;
+    }
+
+    .l-sso-btn {
+      flex: 1; padding: 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--t1); font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: inherit; display: flex;
+      align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.15s;
+    }
+
+    .l-sso-btn:hover { background: var(--surface2); border-color: var(--border2); }
+
+    .l-btn {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      border: none; border-radius: 10px; color: #fff;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      font-family: inherit; letter-spacing: 0.2px;
+      box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+      transition: all 0.15s;
+    }
+
+    .l-btn:hover { filter: brightness(1.1); box-shadow: 0 6px 28px rgba(124,58,237,0.55); }
+
+    .l-footer { text-align: center; margin-top: 18px; font-size: 12px; color: var(--t3); }
+    .l-footer a { color: var(--accent2); text-decoration: none; }
+
+    .l-demo-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 8px; padding: 10px 14px; margin-top: 20px;
+      font-size: 12px; color: rgba(168,85,247,0.9);
+    }
+
+    /* ═══════════════════ LAYOUT ═══════════════════ */
+    .sidebar {
+      width: 260px; background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sb-top { padding: 18px 16px 12px; border-bottom: 1px solid var(--border); }
+
+    .sb-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+
+    .sb-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+
+    .sb-brand { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+    .sb-brand span { color: var(--accent2); }
+
+    .new-chat-btn {
+      width: 100%; padding: 10px 14px;
+      background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 9px; color: var(--accent2); font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit; display: flex;
+      align-items: center; gap: 8px; transition: all 0.15s;
+    }
+
+    .new-chat-btn:hover { background: rgba(124,58,237,0.25); }
+
+    .sb-model {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .model-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; cursor: pointer;
+    }
+
+    .model-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; box-shadow: 0 0 6px rgba(16,185,129,0.6); }
+    .model-name { font-size: 12px; font-weight: 600; color: var(--t1); flex: 1; }
+    .model-change { font-size: 11px; color: var(--t3); }
+
+    .sb-section { padding: 8px 16px 4px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--t3); }
+
+    .sb-list { flex: 1; overflow-y: auto; padding: 4px 8px; }
+
+    .conv-item {
+      padding: 10px 10px; border-radius: 8px; cursor: pointer;
+      transition: background 0.15s; margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+
+    .conv-item:hover { background: var(--surface); }
+    .conv-item.active { background: var(--surface); border-color: rgba(124,58,237,0.25); }
+
+    .conv-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--t1); }
+    .conv-meta { font-size: 11px; color: var(--t3); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+
+    .conv-tag {
+      font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+    }
+
+    .tag-code { background: rgba(6,182,212,0.15); color: var(--cyan); }
+    .tag-biz  { background: rgba(124,58,237,0.15); color: var(--accent2); }
+    .tag-data { background: rgba(16,185,129,0.15); color: var(--green); }
+
+    .sb-footer {
+      padding: 12px 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sb-user {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .sb-user:hover { background: var(--surface); }
+
+    .sb-ava {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+
+    .sb-uname { font-size: 12.5px; font-weight: 600; color: var(--t1); }
+    .sb-uplan { font-size: 10.5px; color: var(--t3); }
+    .sb-umore { margin-left: auto; color: var(--t3); font-size: 14px; }
+
+    /* ═══════════════════ MAIN ═══════════════════ */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* TOPBAR */
+    .chat-topbar {
+      height: 56px; padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+
+    .chat-title { font-size: 15px; font-weight: 700; flex: 1; }
+
+    .token-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 5px 12px; font-size: 11.5px; color: var(--t2);
+    }
+
+    .token-bar-bg { width: 50px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; }
+    .token-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #7c3aed, #06b6d4); }
+
+    .topbar-btn {
+      width: 32px; height: 32px; border-radius: 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.15s;
+    }
+
+    .topbar-btn:hover { background: var(--surface2); }
+
+    /* MESSAGES */
+    .messages {
+      flex: 1; overflow-y: auto; padding: 28px 0;
+      scroll-behavior: smooth;
+    }
+
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+
+    .msg-wrap {
+      max-width: 780px; margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .msg { display: flex; gap: 14px; margin-bottom: 24px; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .msg.user { flex-direction: row-reverse; }
+
+    .msg-avatar {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; margin-top: 2px;
+    }
+
+    .ai-avatar {
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      font-size: 14px;
+    }
+
+    .user-avatar {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      font-size: 11px;
+    }
+
+    .msg-body { flex: 1; min-width: 0; }
+    .msg.user .msg-body { display: flex; flex-direction: column; align-items: flex-end; }
+
+    .msg-sender { font-size: 12px; font-weight: 600; color: var(--t3); margin-bottom: 6px; }
+    .msg.user .msg-sender { color: rgba(168,85,247,0.7); }
+
+    .msg-bubble {
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 14px; line-height: 1.65;
+      color: var(--t1);
+      max-width: 100%;
+    }
+
+    .ai-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px 14px 14px 14px;
+    }
+
+    .user-bubble {
+      background: var(--user-bubble);
+      border: 1px solid var(--user-border);
+      border-radius: 14px 4px 14px 14px;
+    }
+
+    /* Markdown-like styling inside bubbles */
+    .msg-bubble strong { color: #fff; font-weight: 700; }
+    .msg-bubble em { color: var(--accent2); font-style: italic; }
+
+    .msg-bubble .md-h3 {
+      font-size: 13.5px; font-weight: 700; color: #fff;
+      margin: 14px 0 8px; border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+
+    .msg-bubble .md-h3:first-child { margin-top: 0; }
+
+    .msg-bubble .md-p { margin-bottom: 10px; }
+    .msg-bubble .md-p:last-child { margin-bottom: 0; }
+
+    .msg-bubble .md-ul { margin: 8px 0 8px 4px; }
+
+    .msg-bubble .md-li {
+      display: flex; gap: 8px; margin-bottom: 5px; font-size: 13.5px; line-height: 1.6;
+    }
+
+    .md-li-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--accent2);
+      flex-shrink: 0; margin-top: 8px;
+    }
+
+    .msg-bubble .inline-code {
+      background: var(--code-bg); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px; padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--cyan);
+    }
+
+    .code-block-wrap {
+      background: var(--code-bg); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px; overflow: hidden; margin: 12px 0;
+    }
+
+    .code-block-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .code-lang { font-size: 11px; font-weight: 600; color: var(--t3); font-family: 'JetBrains Mono', monospace; }
+
+    .code-copy-btn {
+      font-size: 11px; color: var(--t3); background: none; border: none;
+      cursor: pointer; font-family: inherit; padding: 2px 6px; border-radius: 4px;
+      transition: all 0.15s; display: flex; align-items: center; gap: 4px;
+    }
+
+    .code-copy-btn:hover { color: var(--t1); background: rgba(255,255,255,0.06); }
+
+    .code-block-body {
+      padding: 16px; overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      line-height: 1.7; color: #e2e8f0;
+      white-space: pre;
+    }
+
+    /* Syntax colors */
+    .kw  { color: #c792ea; }  /* keywords */
+    .fn  { color: #82aaff; }  /* functions */
+    .str { color: #c3e88d; }  /* strings */
+    .cm  { color: #546e7a; }  /* comments */
+    .nn  { color: #ffcb6b; }  /* names/variables */
+    .op  { color: #89ddff; }  /* operators/brackets */
+    .nm  { color: #f78c6c; }  /* numbers */
+
+    .metric-cards {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin: 12px 0;
+    }
+
+    .metric-card {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 9px; padding: 12px 14px;
+    }
+
+    .mc-val { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 2px; }
+    .mc-lbl { font-size: 11px; color: var(--t3); }
+    .mc-delta { font-size: 11px; font-weight: 600; margin-top: 3px; }
+    .up-clr { color: var(--green); }
+    .dn-clr { color: var(--red); }
+
+    /* Message actions */
+    .msg-actions {
+      display: flex; align-items: center; gap: 4px; margin-top: 8px;
+      opacity: 0; transition: opacity 0.15s;
+    }
+
+    .msg:hover .msg-actions { opacity: 1; }
+
+    .msg-act-btn {
+      width: 28px; height: 28px; border-radius: 6px;
+      border: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 12px; transition: all 0.15s; color: var(--t3);
+    }
+
+    .msg-act-btn:hover { color: var(--t1); background: var(--surface2); }
+
+    /* Typing cursor */
+    .cursor {
+      display: inline-block; width: 2px; height: 15px;
+      background: var(--accent2); border-radius: 1px;
+      margin-left: 1px; vertical-align: middle;
+      animation: blink 0.8s steps(1) infinite;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* Empty state / suggestions */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 100%;
+      padding: 40px 24px; text-align: center;
+    }
+
+    .empty-nova-icon {
+      width: 60px; height: 60px; border-radius: 18px;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; margin-bottom: 20px;
+      box-shadow: 0 8px 30px rgba(124,58,237,0.4);
+    }
+
+    .empty-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+    .empty-sub { font-size: 14px; color: var(--t2); max-width: 380px; line-height: 1.6; margin-bottom: 32px; }
+
+    .suggestions-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; width: 100%; max-width: 540px;
+    }
+
+    .suggestion-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px; cursor: pointer;
+      text-align: left; transition: all 0.15s;
+    }
+
+    .suggestion-card:hover {
+      background: var(--surface2); border-color: rgba(124,58,237,0.3);
+      transform: translateY(-2px);
+    }
+
+    .sug-icon { font-size: 20px; margin-bottom: 8px; }
+    .sug-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .sug-desc { font-size: 12px; color: var(--t3); line-height: 1.4; }
+
+    /* INPUT AREA */
+    .input-area {
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .input-wrap {
+      max-width: 780px; margin: 0 auto;
+      background: var(--surface); border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 14px; overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-wrap:focus-within {
+      border-color: rgba(124,58,237,0.5);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.08);
+    }
+
+    .input-row {
+      display: flex; align-items: flex-end; gap: 8px; padding: 12px 14px;
+    }
+
+    .chat-input {
+      flex: 1; background: none; border: none; outline: none;
+      color: var(--t1); font-size: 14px; font-family: inherit;
+      resize: none; max-height: 120px; line-height: 1.5;
+      min-height: 22px;
+    }
+
+    .chat-input::placeholder { color: var(--t3); }
+
+    .send-btn {
+      width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      border: none; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.15s; font-size: 16px;
+      box-shadow: 0 2px 10px rgba(124,58,237,0.35);
+    }
+
+    .send-btn:hover { filter: brightness(1.15); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .input-footer {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 14px 10px; border-top: 1px solid var(--border2);
+    }
+
+    .input-hint { font-size: 11px; color: var(--t3); }
+    .input-hint kbd {
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      border-radius: 4px; padding: 1px 5px; font-family: inherit; font-size: 10px;
+    }
+
+    .attach-btn {
+      margin-left: auto; background: none; border: none; color: var(--t3);
+      cursor: pointer; font-size: 14px; padding: 3px 6px; border-radius: 5px;
+      transition: all 0.15s;
+    }
+
+    .attach-btn:hover { color: var(--t1); background: rgba(255,255,255,0.05); }
+
+    .powered-by {
+      text-align: center; font-size: 11px; color: var(--t3); margin-top: 8px;
+    }
+
+    .powered-by span { color: var(--accent2); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ LOGIN ═══════════════════ -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-bg-orb orb1"></div>
+  <div class="login-bg-orb orb2"></div>
+  <div class="login-card">
+    <div class="nova-logo">
+      <div class="nova-icon">✦</div>
+      <span class="nova-name">Nova <span>AI</span></span>
+    </div>
+    <h2 class="l-title">Sign in to your workspace</h2>
+    <p class="l-sub">Powered by Claude & GPT-4. Your intelligent assistant for code, data, and content.</p>
+
+    <div class="l-sso">
+      <button class="l-sso-btn">🔵 Google</button>
+      <button class="l-sso-btn">⚫ GitHub</button>
+      <button class="l-sso-btn">🏢 SSO</button>
+    </div>
+
+    <div class="l-or"><div class="l-or-line"></div><span>or sign in with email</span><div class="l-or-line"></div></div>
+
+    <div class="l-field">
+      <label class="l-label">WORK EMAIL</label>
+      <input class="l-input" type="email" value="admin@acmecorp.io" placeholder="you@company.com">
+    </div>
+    <div class="l-field">
+      <label class="l-label">PASSWORD</label>
+      <input class="l-input" type="password" value="••••••••••••" placeholder="Your password">
+    </div>
+
+    <button class="l-btn" onclick="startApp()">Enter Workspace →</button>
+
+    <p class="l-footer">No account? <a href="#">Start free — 14 days, no credit card</a></p>
+
+    <div class="l-demo-badge">
+      <span>✦</span>
+      <span><strong>Demo:</strong> admin@acmecorp.io · Click "Enter Workspace" to explore</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<aside class="sidebar">
+  <div class="sb-top">
+    <div class="sb-logo">
+      <div class="sb-icon">✦</div>
+      <span class="sb-brand">Nova <span>AI</span></span>
+    </div>
+    <button class="new-chat-btn" onclick="showEmpty()">
+      <span>✦</span> New Chat
+      <span style="margin-left:auto;font-size:11px;opacity:0.5">⌘K</span>
+    </button>
+  </div>
+
+  <div class="sb-model">
+    <div class="model-badge">
+      <div class="model-dot"></div>
+      <span class="model-name">Claude 3.5 Sonnet</span>
+      <span class="model-change">Change ▾</span>
+    </div>
+  </div>
+
+  <div class="sb-section">Recent Chats</div>
+
+  <div class="sb-list" id="convList"></div>
+
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-ava">TO</div>
+      <div>
+        <div class="sb-uname">Tetsugaku O.</div>
+        <div class="sb-uplan">Pro Plan · 128k context</div>
+      </div>
+      <span class="sb-umore">⋯</span>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="chat-topbar">
+    <span class="chat-title" id="chatTitle">Q4 Business Analysis</span>
+    <div class="token-pill">
+      <span>2,841 tokens</span>
+      <div class="token-bar-bg"><div class="token-bar-fill" style="width:22%"></div></div>
+      <span style="color:var(--t3)">/ 128k</span>
+    </div>
+    <div class="topbar-btn" title="Share">🔗</div>
+    <div class="topbar-btn" title="Export">⬇</div>
+    <div class="topbar-btn" title="Settings">⚙</div>
+  </div>
+
+  <div class="messages" id="messages">
+    <div class="msg-wrap" id="msgWrap">
+      <!-- Messages injected by JS -->
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-wrap">
+      <div class="input-row">
+        <textarea class="chat-input" id="chatInput" rows="1"
+          placeholder="Ask anything… try 'Write me a React component' or 'Analyze my data'"
+          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+      <div class="input-footer">
+        <span class="input-hint"><kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</span>
+        <button class="attach-btn" title="Attach file">📎</button>
+        <button class="attach-btn" title="Upload image">🖼</button>
+      </div>
+    </div>
+    <p class="powered-by">Powered by <span>Claude API</span> · Context-aware · Enterprise-grade security</p>
+  </div>
+</main>
+
+<script>
+// ═══════════════════ DATA ═══════════════════
+const CONVERSATIONS = [
+  {
+    id: 1, title: 'Q4 Business Analysis', time: '2h ago', tag: 'biz',
+    msgs: [
+      { role: 'user', text: 'Can you analyze our Q4 performance and highlight key trends we should act on for Q1 2025?' },
+      { role: 'ai', html: `
+        <div class="md-h3">📊 Q4 Performance Analysis — Key Findings</div>
+        <div class="metric-cards">
+          <div class="metric-card"><div class="mc-val" style="color:#a855f7">$124.8k</div><div class="mc-lbl">Total Revenue</div><div class="mc-delta up-clr">↑ 23.4% YoY</div></div>
+          <div class="metric-card"><div class="mc-val" style="color:#10b981">124%</div><div class="mc-lbl">Net Rev. Retention</div><div class="mc-delta up-clr">↑ excellent</div></div>
+          <div class="metric-card"><div class="mc-val" style="color:#f59e0b">2.8%</div><div class="mc-lbl">Monthly Churn</div><div class="mc-delta up-clr">↓ from 4.2%</div></div>
+        </div>
+        <div class="md-h3">📈 Growth Drivers</div>
+        <div class="md-ul">
+          <div class="md-li"><div class="md-li-dot"></div><div>Enterprise ACV grew <strong>+41%</strong> — avg contract now $11,600 (was $8,200)</div></div>
+          <div class="md-li"><div class="md-li-dot"></div><div>Expansion MRR at <strong>118%</strong> — upsells outpacing new logo revenue</div></div>
+          <div class="md-li"><div class="md-li-dot"></div><div>NRR of <strong>124%</strong> signals strong product-market fit</div></div>
+        </div>
+        <div class="md-h3">⚠️ Areas Requiring Q1 Action</div>
+        <div class="md-ul">
+          <div class="md-li"><div class="md-li-dot"></div><div><strong>Sales velocity:</strong> Enterprise deals are taking 38% longer — likely needs sales enablement content</div></div>
+          <div class="md-li"><div class="md-li-dot"></div><div><strong>Feature adoption:</strong> Only 31% of users engage with the Analytics module — in-app onboarding gap</div></div>
+          <div class="md-li"><div class="md-li-dot"></div><div><strong>Support load:</strong> Ticket volume +45% — consider chatbot deflection or better docs</div></div>
+        </div>
+        <div class="md-p" style="margin-top:10px;color:var(--t2);font-size:13px">💡 <em>Priority recommendation:</em> Fix onboarding for Analytics module — it's your highest-value feature and lowest-adoption area.</div>
+      `},
+      { role: 'user', text: 'Build a weekly KPI tracking dashboard concept in code.' },
+      { role: 'ai', html: `
+        <div class="md-p">Here's a <strong>React component</strong> for your weekly KPI dashboard with real-time updates:</div>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span class="code-lang">typescript · KPIDashboard.tsx</span>
+            <button class="code-copy-btn" onclick="copyCode(this)">📋 Copy</button>
+          </div>
+          <div class="code-block-body"><span class="kw">import</span> <span class="op">{</span> <span class="nn">useState</span><span class="op">,</span> <span class="nn">useEffect</span> <span class="op">}</span> <span class="kw">from</span> <span class="str">'react'</span><span class="op">;</span>
+<span class="kw">import</span> <span class="op">{</span> <span class="nn">LineChart</span><span class="op">,</span> <span class="nn">Line</span><span class="op">,</span> <span class="nn">Tooltip</span><span class="op">,</span> <span class="nn">ResponsiveContainer</span> <span class="op">}</span> <span class="kw">from</span> <span class="str">'recharts'</span><span class="op">;</span>
+
+<span class="kw">interface</span> <span class="nn">KPI</span> <span class="op">{</span>
+  <span class="nn">label</span><span class="op">:</span> <span class="kw">string</span><span class="op">;</span>
+  <span class="nn">value</span><span class="op">:</span> <span class="kw">number</span><span class="op">;</span>
+  <span class="nn">target</span><span class="op">:</span> <span class="kw">number</span><span class="op">;</span>
+  <span class="nn">trend</span><span class="op">:</span> <span class="kw">number</span><span class="op">[];</span>
+<span class="op">}</span>
+
+<span class="kw">export function</span> <span class="fn">KPIDashboard</span><span class="op">() {</span>
+  <span class="kw">const</span> <span class="op">[</span><span class="nn">kpis</span><span class="op">,</span> <span class="fn">setKpis</span><span class="op">] =</span> <span class="fn">useState</span><span class="op">&lt;</span><span class="nn">KPI</span><span class="op">[]&gt;([]);</span>
+  <span class="kw">const</span> <span class="op">[</span><span class="nn">loading</span><span class="op">,</span> <span class="fn">setLoading</span><span class="op">] =</span> <span class="fn">useState</span><span class="op">(</span><span class="kw">true</span><span class="op">);</span>
+
+  <span class="fn">useEffect</span><span class="op">(() => {</span>
+    <span class="cm">// Fetch from your Node.js API endpoint</span>
+    <span class="fn">fetch</span><span class="op">(</span><span class="str">'/api/kpis/weekly'</span><span class="op">)</span>
+      <span class="op">.</span><span class="fn">then</span><span class="op">(</span><span class="nn">r</span> <span class="op">=></span> <span class="nn">r</span><span class="op">.</span><span class="fn">json</span><span class="op">())</span>
+      <span class="op">.</span><span class="fn">then</span><span class="op">(</span><span class="nn">data</span> <span class="op">=></span> <span class="op">{</span> <span class="fn">setKpis</span><span class="op">(</span><span class="nn">data</span><span class="op">);</span> <span class="fn">setLoading</span><span class="op">(</span><span class="kw">false</span><span class="op">); })</span>
+      <span class="op">.</span><span class="fn">catch</span><span class="op">(</span><span class="fn">console</span><span class="op">.</span><span class="nn">error</span><span class="op">);</span>
+  <span class="op">},</span> <span class="op">[]);</span>
+
+  <span class="kw">if</span> <span class="op">(</span><span class="nn">loading</span><span class="op">)</span> <span class="kw">return</span> <span class="op">&lt;</span><span class="fn">Skeleton</span> <span class="op">/&gt;;</span>
+
+  <span class="kw">return</span> <span class="op">(</span>
+    <span class="op">&lt;</span><span class="fn">div</span> <span class="nn">className</span><span class="op">=</span><span class="str">"grid grid-cols-3 gap-4"</span><span class="op">&gt;</span>
+      <span class="op">{</span><span class="nn">kpis</span><span class="op">.</span><span class="fn">map</span><span class="op">((</span><span class="nn">kpi</span><span class="op">) =&gt; (</span>
+        <span class="op">&lt;</span><span class="fn">KPICard</span> <span class="nn">key</span><span class="op">={</span><span class="nn">kpi</span><span class="op">.</span><span class="nn">label</span><span class="op">}</span> <span class="op">{...</span><span class="nn">kpi</span><span class="op">} /&gt;</span>
+      <span class="op">))}</span>
+    <span class="op">&lt;/</span><span class="fn">div</span><span class="op">&gt;</span>
+  <span class="op">);</span>
+<span class="op">}</span></div>
+        </div>
+        <div class="md-p" style="margin-top:8px;color:var(--t2);font-size:13px">Want me to also write the <span class="inline-code">Node.js /api/kpis/weekly</span> endpoint with PostgreSQL queries?</div>
+      `},
+    ]
+  },
+  {
+    id: 2, title: 'React Auth System', time: '1d ago', tag: 'code',
+    msgs: [
+      { role: 'user', text: 'Build a complete JWT authentication system in Node.js + Express with refresh token rotation.' },
+      { role: 'ai', html: `
+        <div class="md-h3">🔐 JWT Auth System — Node.js + Express</div>
+        <div class="md-p">Here's a production-ready implementation with <strong>access + refresh token rotation</strong>, bcrypt hashing, and Redis session management:</div>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span class="code-lang">typescript · auth.service.ts</span>
+            <button class="code-copy-btn" onclick="copyCode(this)">📋 Copy</button>
+          </div>
+          <div class="code-block-body"><span class="kw">import</span> <span class="nn">jwt</span> <span class="kw">from</span> <span class="str">'jsonwebtoken'</span><span class="op">;</span>
+<span class="kw">import</span> <span class="nn">bcrypt</span> <span class="kw">from</span> <span class="str">'bcryptjs'</span><span class="op">;</span>
+<span class="kw">import</span> <span class="op">{</span> <span class="nn">redis</span> <span class="op">}</span> <span class="kw">from</span> <span class="str">'./redis.client'</span><span class="op">;</span>
+
+<span class="kw">const</span> <span class="nn">ACCESS_TTL</span>  <span class="op">=</span> <span class="str">'15m'</span><span class="op">;</span>
+<span class="kw">const</span> <span class="nn">REFRESH_TTL</span> <span class="op">=</span> <span class="str">'7d'</span><span class="op">;</span>
+
+<span class="kw">export async function</span> <span class="fn">login</span><span class="op">(</span><span class="nn">email</span><span class="op">:</span> <span class="kw">string</span><span class="op">,</span> <span class="nn">password</span><span class="op">:</span> <span class="kw">string</span><span class="op">) {</span>
+  <span class="kw">const</span> <span class="nn">user</span> <span class="op">=</span> <span class="kw">await</span> <span class="fn">db.users.findUnique</span><span class="op">({</span> <span class="nn">where</span><span class="op">: {</span> <span class="nn">email</span> <span class="op">} });</span>
+  <span class="kw">if</span> <span class="op">(!</span><span class="nn">user</span> <span class="op">||</span> <span class="op">!</span><span class="kw">await</span> <span class="fn">bcrypt.compare</span><span class="op">(</span><span class="nn">password</span><span class="op">,</span> <span class="nn">user</span><span class="op">.</span><span class="nn">hash</span><span class="op">))</span>
+    <span class="kw">throw new</span> <span class="fn">UnauthorizedError</span><span class="op">(</span><span class="str">'Invalid credentials'</span><span class="op">);</span>
+
+  <span class="kw">const</span> <span class="nn">payload</span> <span class="op">= {</span> <span class="nn">sub</span><span class="op">:</span> <span class="nn">user</span><span class="op">.</span><span class="nn">id</span><span class="op">,</span> <span class="nn">role</span><span class="op">:</span> <span class="nn">user</span><span class="op">.</span><span class="nn">role</span> <span class="op">};</span>
+  <span class="kw">const</span> <span class="nn">accessToken</span>  <span class="op">=</span> <span class="fn">jwt.sign</span><span class="op">(</span><span class="nn">payload</span><span class="op">,</span> <span class="nn">process</span><span class="op">.</span><span class="nn">env</span><span class="op">.</span><span class="nn">JWT_SECRET</span><span class="op">!,</span> <span class="op">{</span> <span class="nn">expiresIn</span><span class="op">:</span> <span class="nn">ACCESS_TTL</span> <span class="op">});</span>
+  <span class="kw">const</span> <span class="nn">refreshToken</span> <span class="op">=</span> <span class="fn">jwt.sign</span><span class="op">(</span><span class="nn">payload</span><span class="op">,</span> <span class="nn">process</span><span class="op">.</span><span class="nn">env</span><span class="op">.</span><span class="nn">REFRESH_SECRET</span><span class="op">!,</span> <span class="op">{</span> <span class="nn">expiresIn</span><span class="op">:</span> <span class="nn">REFRESH_TTL</span> <span class="op">});</span>
+
+  <span class="cm">// Store refresh token in Redis (one token per user)</span>
+  <span class="kw">await</span> <span class="nn">redis</span><span class="op">.</span><span class="fn">setex</span><span class="op">(</span><span class="str">'refresh:'</span> <span class="op">+</span> <span class="nn">user</span><span class="op">.</span><span class="nn">id</span><span class="op">,</span> <span class="nm">60</span><span class="op">*</span><span class="nm">60</span><span class="op">*</span><span class="nm">24</span><span class="op">*</span><span class="nm">7</span><span class="op">,</span> <span class="nn">refreshToken</span><span class="op">);</span>
+
+  <span class="kw">return</span> <span class="op">{</span> <span class="nn">accessToken</span><span class="op">,</span> <span class="nn">refreshToken</span> <span class="op">};</span>
+<span class="op">}</span></div>
+        </div>
+        <div class="md-p" style="color:var(--t2);font-size:13px;margin-top:8px">✅ Includes: bcrypt hashing · Redis token rotation · role-based middleware · CSRF protection</div>
+      `},
+    ]
+  },
+  {
+    id: 3, title: 'Data Pipeline Design', time: '3d ago', tag: 'data',
+    msgs: [
+      { role: 'user', text: 'Design a Python data pipeline to process 1M+ rows of sales data daily and load into PostgreSQL.' },
+      { role: 'ai', html: `
+        <div class="md-h3">🔄 Production Data Pipeline — Python + PostgreSQL</div>
+        <div class="md-p">Here's a <strong>chunked ETL pipeline</strong> using Pandas + SQLAlchemy with parallel processing:</div>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span class="code-lang">python · pipeline.py</span>
+            <button class="code-copy-btn" onclick="copyCode(this)">📋 Copy</button>
+          </div>
+          <div class="code-block-body"><span class="kw">from</span> <span class="nn">concurrent.futures</span> <span class="kw">import</span> <span class="nn">ThreadPoolExecutor</span>
+<span class="kw">from</span> <span class="nn">sqlalchemy</span> <span class="kw">import</span> <span class="fn">create_engine</span>
+<span class="kw">import</span> <span class="nn">pandas</span> <span class="kw">as</span> <span class="nn">pd</span>
+<span class="kw">import</span> <span class="nn">logging</span>
+
+<span class="nn">CHUNK_SIZE</span> <span class="op">=</span> <span class="nm">50_000</span>   <span class="cm"># rows per batch</span>
+<span class="nn">MAX_WORKERS</span> <span class="op">=</span> <span class="nm">4</span>       <span class="cm"># parallel DB writers</span>
+
+<span class="kw">def</span> <span class="fn">process_chunk</span><span class="op">(</span><span class="nn">chunk</span><span class="op">:</span> <span class="nn">pd.DataFrame</span><span class="op">,</span> <span class="nn">engine</span><span class="op">) -></span> <span class="kw">int</span><span class="op">:</span>
+    <span class="cm">"""Clean, transform, and upsert a data chunk."""</span>
+    chunk <span class="op">=</span> chunk<span class="op">.</span><span class="fn">dropna</span><span class="op">(</span><span class="nn">subset</span><span class="op">=[</span><span class="str">'order_id'</span><span class="op">,</span> <span class="str">'amount'</span><span class="op">])</span>
+    chunk<span class="op">[</span><span class="str">'amount'</span><span class="op">] =</span> <span class="nn">pd</span><span class="op">.</span><span class="fn">to_numeric</span><span class="op">(</span>chunk<span class="op">[</span><span class="str">'amount'</span><span class="op">],</span> <span class="nn">errors</span><span class="op">=</span><span class="str">'coerce'</span><span class="op">)</span>
+    chunk<span class="op">[</span><span class="str">'processed_at'</span><span class="op">] =</span> <span class="nn">pd</span><span class="op">.</span><span class="fn">Timestamp</span><span class="op">.</span><span class="fn">utcnow</span><span class="op">()</span>
+
+    chunk<span class="op">.</span><span class="fn">to_sql</span><span class="op">(</span>
+        <span class="str">'sales_facts'</span><span class="op">,</span> <span class="nn">engine</span><span class="op">,</span>
+        <span class="nn">if_exists</span><span class="op">=</span><span class="str">'append'</span><span class="op">,</span> <span class="nn">index</span><span class="op">=</span><span class="kw">False</span><span class="op">,</span>
+        <span class="nn">method</span><span class="op">=</span><span class="str">'multi'</span><span class="op">,</span> <span class="nn">chunksize</span><span class="op">=</span><span class="nm">1000</span>
+    <span class="op">)</span>
+    <span class="kw">return</span> <span class="fn">len</span><span class="op">(</span>chunk<span class="op">)</span>
+
+<span class="kw">def</span> <span class="fn">run_pipeline</span><span class="op">(</span><span class="nn">source_path</span><span class="op">:</span> <span class="kw">str</span><span class="op">):</span>
+    <span class="nn">engine</span> <span class="op">=</span> <span class="fn">create_engine</span><span class="op">(</span><span class="nn">DATABASE_URL</span><span class="op">,</span> <span class="nn">pool_size</span><span class="op">=</span><span class="nn">MAX_WORKERS</span><span class="op">)</span>
+    <span class="nn">total</span> <span class="op">=</span> <span class="nm">0</span>
+
+    <span class="kw">with</span> <span class="fn">ThreadPoolExecutor</span><span class="op">(</span><span class="nn">max_workers</span><span class="op">=</span><span class="nn">MAX_WORKERS</span><span class="op">)</span> <span class="kw">as</span> <span class="nn">pool</span><span class="op">:</span>
+        <span class="nn">futures</span> <span class="op">= [</span>
+            <span class="nn">pool</span><span class="op">.</span><span class="fn">submit</span><span class="op">(</span><span class="fn">process_chunk</span><span class="op">,</span> <span class="nn">chunk</span><span class="op">,</span> <span class="nn">engine</span><span class="op">)</span>
+            <span class="kw">for</span> <span class="nn">chunk</span> <span class="kw">in</span> <span class="nn">pd</span><span class="op">.</span><span class="fn">read_csv</span><span class="op">(</span><span class="nn">source_path</span><span class="op">,</span> <span class="nn">chunksize</span><span class="op">=</span><span class="nn">CHUNK_SIZE</span><span class="op">)</span>
+        <span class="op">]</span>
+        <span class="nn">total</span> <span class="op">=</span> <span class="fn">sum</span><span class="op">(</span><span class="nn">f</span><span class="op">.</span><span class="fn">result</span><span class="op">()</span> <span class="kw">for</span> <span class="nn">f</span> <span class="kw">in</span> <span class="nn">futures</span><span class="op">)</span>
+
+    <span class="nn">logging</span><span class="op">.</span><span class="fn">info</span><span class="op">(</span><span class="str">f"Pipeline complete: <span class="op">{</span><span class="nn">total</span><span class="op">:,}</span> rows loaded"</span><span class="op">)</span></div>
+        </div>
+        <div class="md-p" style="color:var(--t2);font-size:13px;margin-top:8px">⚡ Benchmarked at <strong>1.2M rows in ~4 minutes</strong> on a t3.medium instance. Add a <span class="inline-code">--dry-run</span> flag for safe validation before production load.</div>
+      `},
+    ]
+  },
+  {
+    id: 4, title: 'SaaS Landing Copy', time: '5d ago', tag: 'biz',
+    msgs: [
+      { role: 'user', text: 'Write high-converting hero copy for our AI analytics SaaS landing page.' },
+      { role: 'ai', html: `
+        <div class="md-h3">✍️ Hero Copy — 3 Variations</div>
+        <div class="md-p"><strong>Option A — Problem-first</strong></div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:8px 0;font-size:13.5px;line-height:1.7">
+          <div style="font-size:22px;font-weight:800;margin-bottom:6px">Stop guessing. Start growing.</div>
+          <div style="color:var(--t2)">Nova AI turns your messy sales data into clear weekly decisions — automatically. Join 2,400+ teams who replaced 5 hours of reporting with one dashboard.</div>
+          <div style="margin-top:12px;font-size:12px;color:var(--accent2)">→ CTA: "See my data in 2 minutes" (no credit card)</div>
+        </div>
+        <div class="md-p" style="margin-top:14px"><strong>Option B — Outcome-first</strong></div>
+        <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:8px 0;font-size:13.5px;line-height:1.7">
+          <div style="font-size:22px;font-weight:800;margin-bottom:6px">Your Q1 strategy, written by AI.</div>
+          <div style="color:var(--t2)">Connect your tools in 3 clicks. Nova analyzes patterns across 50+ data sources and surfaces the 3 actions that will move your revenue — every Monday morning.</div>
+          <div style="margin-top:12px;font-size:12px;color:var(--accent2)">→ CTA: "Get my first AI report free"</div>
+        </div>
+        <div class="md-p" style="color:var(--t2);font-size:13px;margin-top:8px">💡 Option A typically converts 18-24% better for B2B SaaS (pain-aware audience). Want subject line variations for an email drip too?</div>
+      `},
+    ]
+  },
+];
+
+let activeId = 1;
+let isTyping = false;
+
+// Build sidebar
+function buildSidebar() {
+  const list = document.getElementById('convList');
+  list.innerHTML = '';
+  CONVERSATIONS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'conv-item' + (c.id === activeId ? ' active' : '');
+    el.onclick = () => loadConv(c.id);
+    el.innerHTML = `
+      <div class="conv-title">${c.title}</div>
+      <div class="conv-meta">
+        <span class="conv-tag tag-${c.tag}">${c.tag}</span>
+        <span>${c.time}</span>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+// Render conversation
+function loadConv(id) {
+  activeId = id;
+  const conv = CONVERSATIONS.find(c => c.id === id);
+  document.getElementById('chatTitle').textContent = conv.title;
+  const wrap = document.getElementById('msgWrap');
+  wrap.innerHTML = '';
+  conv.msgs.forEach(m => renderMsg(m, false));
+  document.getElementById('messages').scrollTop = 9999;
+  buildSidebar();
+}
+
+function renderMsg(m, animate) {
+  const wrap = document.getElementById('msgWrap');
+  const div = document.createElement('div');
+  div.className = 'msg ' + m.role;
+
+  if (m.role === 'user') {
+    div.innerHTML = `
+      <div class="msg-avatar user-avatar">TO</div>
+      <div class="msg-body">
+        <div class="msg-sender">You</div>
+        <div class="msg-bubble user-bubble">${m.text}</div>
+      </div>`;
+  } else {
+    const bubbleId = 'bubble_' + Date.now();
+    div.innerHTML = `
+      <div class="msg-avatar ai-avatar">✦</div>
+      <div class="msg-body">
+        <div class="msg-sender">Nova AI</div>
+        <div class="msg-bubble ai-bubble" id="${bubbleId}">
+          ${animate ? '<span class="cursor"></span>' : (m.html || m.text)}
+        </div>
+        <div class="msg-actions">
+          <div class="msg-act-btn" title="Copy" onclick="copyMsg(this)">📋</div>
+          <div class="msg-act-btn" title="Good response">👍</div>
+          <div class="msg-act-btn" title="Bad response">👎</div>
+          <div class="msg-act-btn" title="Regenerate">↻</div>
+        </div>
+      </div>`;
+    wrap.appendChild(div);
+    if (animate) streamContent(bubbleId, m.html || m.text);
+    return;
+  }
+  wrap.appendChild(div);
+}
+
+// Typewriter effect
+function streamContent(id, html) {
+  isTyping = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  // Simulate streaming by revealing HTML gradually
+  const target = document.getElementById(id);
+  const temp = document.createElement('div');
+  temp.innerHTML = html;
+  const fullText = temp.textContent;
+  const charsToReveal = Math.min(fullText.length, 200);
+
+  let i = 0;
+  const chars = fullText.split('');
+  let revealed = '';
+
+  const timer = setInterval(() => {
+    const batch = Math.floor(Math.random() * 4) + 2;
+    for (let b = 0; b < batch; b++) {
+      if (i < charsToReveal) { revealed += chars[i++]; }
+    }
+    if (i >= charsToReveal) {
+      clearInterval(timer);
+      target.innerHTML = html;
+      isTyping = false;
+      document.getElementById('sendBtn').disabled = false;
+      document.getElementById('messages').scrollTop = 9999;
+    } else {
+      target.innerHTML = revealed + '<span class="cursor"></span>';
+      document.getElementById('messages').scrollTop = 9999;
+    }
+  }, 18);
+}
+
+// Send message
+const AI_RESPONSES = {
+  default: {
+    html: `<div class="md-p">Great question! Based on the context of your project, here's my analysis:</div>
+    <div class="md-ul">
+      <div class="md-li"><div class="md-li-dot"></div><div>I can help you build a <strong>full-stack solution</strong> using React + Node.js + PostgreSQL</div></div>
+      <div class="md-li"><div class="md-li-dot"></div><div>The architecture should prioritize <strong>scalability</strong> and clean separation of concerns</div></div>
+      <div class="md-li"><div class="md-li-dot"></div><div>I recommend starting with a <strong>REST API</strong> and adding GraphQL layer if needed later</div></div>
+    </div>
+    <div class="md-p" style="color:var(--t2);font-size:13px">Want me to generate the full project scaffold with Dockerfile and CI/CD config?</div>`
+  }
+};
+
+function sendMessage() {
+  if (isTyping) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Hide empty state
+  const empty = document.getElementById('emptyState');
+  if (empty) empty.remove();
+
+  // Add user message
+  renderMsg({ role: 'user', text }, false);
+  input.value = '';
+  autoResize(input);
+
+  // Stream AI response
+  setTimeout(() => {
+    renderMsg({ role: 'ai', html: AI_RESPONSES.default.html }, true);
+  }, 400);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function showEmpty() {
+  activeId = null;
+  document.getElementById('chatTitle').textContent = 'New Chat';
+  const wrap = document.getElementById('msgWrap');
+  wrap.innerHTML = `
+    <div class="empty-state" id="emptyState">
+      <div class="empty-nova-icon">✦</div>
+      <div class="empty-title">What can I help you build?</div>
+      <div class="empty-sub">Ask me to write code, analyze data, create content, or debug problems. Powered by Claude 3.5 Sonnet.</div>
+      <div class="suggestions-grid">
+        <div class="suggestion-card" onclick="quickPrompt('Write a React component for a real-time notification system')">
+          <div class="sug-icon">⚛️</div>
+          <div class="sug-title">React Component</div>
+          <div class="sug-desc">Build UI components with hooks, TypeScript, and Tailwind</div>
+        </div>
+        <div class="suggestion-card" onclick="quickPrompt('Analyze this dataset and find trends')">
+          <div class="sug-icon">📊</div>
+          <div class="sug-title">Data Analysis</div>
+          <div class="sug-desc">Insights, charts, and Python/SQL pipelines</div>
+        </div>
+        <div class="suggestion-card" onclick="quickPrompt('Design a REST API for a multi-tenant SaaS app')">
+          <div class="sug-icon">🔌</div>
+          <div class="sug-title">API Design</div>
+          <div class="sug-desc">REST or GraphQL with auth, rate limiting, docs</div>
+        </div>
+        <div class="suggestion-card" onclick="quickPrompt('Write SEO-optimized landing page copy for my SaaS product')">
+          <div class="sug-icon">✍️</div>
+          <div class="sug-title">Content & Copy</div>
+          <div class="sug-desc">Marketing copy, emails, docs, and proposals</div>
+        </div>
+      </div>
+    </div>`;
+  buildSidebar();
+}
+
+function quickPrompt(text) {
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+function copyCode(btn) {
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => btn.textContent = '📋 Copy', 2000);
+}
+
+function copyMsg(btn) {
+  btn.textContent = '✅';
+  setTimeout(() => btn.textContent = '📋', 1500);
+}
+
+function startApp() {
+  document.getElementById('loginOverlay').style.display = 'none';
+}
+
+// ── Init ──
+buildSidebar();
+loadConv(1);
+</script>
+</body>
+</html>
