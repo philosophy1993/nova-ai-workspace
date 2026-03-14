@@ -650,6 +650,123 @@
       background: var(--red); display: inline-block; margin-right: 5px;
     }
     .api-status-dot.connected { background: var(--green); }
+
+    /* ═══════════════════ P1: SIDEBAR SEARCH ═══════════════════ */
+    .sb-search-wrap {
+      padding: 0 12px 8px;
+    }
+    .sb-search {
+      width: 100%; padding: 8px 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; font-size: 13px; color: var(--t1);
+      font-family: inherit; outline: none;
+      transition: border-color 0.15s;
+    }
+    .sb-search::placeholder { color: var(--t3); }
+    .sb-search:focus { border-color: rgba(124,58,237,0.5); }
+    .sb-no-results {
+      padding: 12px; text-align: center; font-size: 12px; color: var(--t3);
+    }
+
+    /* ═══════════════════ P1: CONV DELETE BUTTON ═══════════════════ */
+    .conv-item { position: relative; }
+    .conv-delete {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      background: rgba(239,68,68,0.1); border: none; border-radius: 5px;
+      color: var(--red); font-size: 12px; padding: 2px 6px;
+      cursor: pointer; opacity: 0; transition: opacity 0.15s;
+      line-height: 1.4;
+    }
+    .conv-item:hover .conv-delete { opacity: 1; }
+    .conv-delete:hover { background: rgba(239,68,68,0.25); }
+
+    /* ═══════════════════ P1: TOKEN COUNT DYNAMIC ═══════════════════ */
+    #tokenCount { transition: color 0.2s; }
+    #tokenFill { transition: width 0.3s; }
+
+    /* ═══════════════════ P2: USER MENU ═══════════════════ */
+    .sb-user { cursor: pointer; position: relative; }
+    .user-menu {
+      display: none; position: absolute; bottom: calc(100% + 8px); left: 0; right: 0;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px; z-index: 200;
+      box-shadow: 0 -16px 40px rgba(0,0,0,0.5);
+    }
+    .user-menu.open { display: block; }
+    .user-menu-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      font-size: 13px; color: var(--t1); cursor: pointer;
+      transition: background 0.1s;
+    }
+    .user-menu-item:hover { background: var(--surface); }
+    .user-menu-item.danger { color: var(--red); }
+    .user-menu-item.danger:hover { background: rgba(239,68,68,0.1); }
+    .user-menu-sep {
+      height: 1px; background: var(--border); margin: 4px 0;
+    }
+
+    /* ═══════════════════ P2: FILE ATTACHMENT ═══════════════════ */
+    .file-preview-list {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px 0;
+    }
+    .file-chip {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 10px;
+      font-size: 12px; color: var(--t1); max-width: 200px;
+    }
+    .file-chip-name {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .file-chip-remove {
+      background: none; border: none; color: var(--t3);
+      cursor: pointer; font-size: 14px; line-height: 1; padding: 0;
+      flex-shrink: 0;
+    }
+    .file-chip-remove:hover { color: var(--red); }
+    .file-chip-img {
+      width: 28px; height: 28px; border-radius: 4px;
+      object-fit: cover; flex-shrink: 0;
+    }
+
+    /* ═══════════════════ P2: INLINE TITLE EDIT ═══════════════════ */
+    .chat-title-input {
+      background: var(--surface); border: 1px solid var(--accent);
+      border-radius: 6px; padding: 2px 8px;
+      font-size: 14px; font-weight: 600; color: var(--t1);
+      font-family: inherit; outline: none; min-width: 120px;
+    }
+
+    /* ═══════════════════ P2: SCROLL TO BOTTOM ═══════════════════ */
+    .scroll-to-bottom {
+      position: absolute; bottom: 100px; right: 24px;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--t1); font-size: 16px; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      transition: opacity 0.2s, transform 0.2s; z-index: 10;
+    }
+    .scroll-to-bottom.visible { display: flex; }
+    .scroll-to-bottom:hover { background: var(--accent); transform: scale(1.05); }
+    .main { position: relative; }
+
+    /* ═══════════════════ P3: LOGIN VALIDATION ═══════════════════ */
+    .l-error {
+      font-size: 12px; color: var(--red); margin-top: 6px;
+      min-height: 16px; display: none;
+    }
+    .l-error.show { display: block; }
+    .l-input.invalid { border-color: var(--red); }
+
+    /* ═══════════════════ P3: CHAR COUNTER ═══════════════════ */
+    .char-counter {
+      font-size: 11px; color: var(--t3); margin-left: 8px;
+    }
+    .char-counter.warn { color: var(--yellow); }
+    .char-counter.limit { color: var(--red); }
   </style>
 </head>
 <body>
@@ -676,14 +793,18 @@
 
     <div class="l-field">
       <label class="l-label">WORK EMAIL</label>
-      <input class="l-input" type="email" value="admin@acmecorp.io" placeholder="you@company.com">
+      <input class="l-input" type="email" id="loginEmail" value="admin@acmecorp.io" placeholder="you@company.com"
+        oninput="clearLoginError('emailError', this)">
+      <div class="l-error" id="emailError"></div>
     </div>
     <div class="l-field">
       <label class="l-label">PASSWORD</label>
-      <input class="l-input" type="password" value="••••••••••••" placeholder="Your password">
+      <input class="l-input" type="password" id="loginPassword" value="password123" placeholder="8文字以上"
+        oninput="clearLoginError('passwordError', this)">
+      <div class="l-error" id="passwordError"></div>
     </div>
 
-    <button class="l-btn" onclick="startApp()">Enter Workspace →</button>
+    <button class="l-btn" onclick="validateAndLogin()">Enter Workspace →</button>
 
     <p class="l-footer">No account? <a href="#">Start free — 14 days, no credit card</a></p>
 
@@ -735,10 +856,25 @@
 
   <div class="sb-section">Recent Chats</div>
 
+  <!-- P1: 会話検索 -->
+  <div class="sb-search-wrap">
+    <input class="sb-search" type="text" id="convSearch"
+      placeholder="🔍 会話を検索…" oninput="filterConvs(this.value)">
+  </div>
+
   <div class="sb-list" id="convList"></div>
 
-  <div class="sb-footer">
-    <div class="sb-user">
+  <div class="sb-footer" style="position:relative">
+    <!-- P2: ユーザーメニュー -->
+    <div class="user-menu" id="userMenu">
+      <div class="user-menu-item" onclick="openSettings(); closeUserMenu()">⚙ 設定 / APIキー</div>
+      <div class="user-menu-item" onclick="exportAllConvs(); closeUserMenu()">📦 全会話をエクスポート</div>
+      <div class="user-menu-sep"></div>
+      <div class="user-menu-item" onclick="clearAllConvs(); closeUserMenu()">🗑 新規会話をすべて削除</div>
+      <div class="user-menu-sep"></div>
+      <div class="user-menu-item danger" onclick="logoutUser(); closeUserMenu()">↩ ログアウト</div>
+    </div>
+    <div class="sb-user" onclick="toggleUserMenu()">
       <div class="sb-ava">TO</div>
       <div>
         <div class="sb-uname">Tetsugaku O.</div>
@@ -751,10 +887,11 @@
 
 <main class="main">
   <div class="chat-topbar">
-    <span class="chat-title" id="chatTitle">Q4 Business Analysis</span>
-    <div class="token-pill">
-      <span>2,841 tokens</span>
-      <div class="token-bar-bg"><div class="token-bar-fill" style="width:22%"></div></div>
+    <!-- P2: ダブルクリックでタイトル編集 -->
+    <span class="chat-title" id="chatTitle" ondblclick="startTitleEdit()" title="ダブルクリックで編集">Q4 Business Analysis</span>
+    <div class="token-pill" title="推定トークン数">
+      <span id="tokenCount">2,841 tokens</span>
+      <div class="token-bar-bg"><div class="token-bar-fill" id="tokenFill" style="width:22%"></div></div>
       <span style="color:var(--t3)">/ 128k</span>
     </div>
     <div class="topbar-btn" title="Share" onclick="shareConv()">🔗</div>
@@ -762,24 +899,36 @@
     <div class="topbar-btn" title="Settings" onclick="openSettings()">⚙</div>
   </div>
 
-  <div class="messages" id="messages">
+  <div class="messages" id="messages" onscroll="handleMsgScroll()">
     <div class="msg-wrap" id="msgWrap">
       <!-- Messages injected by JS -->
     </div>
   </div>
 
+  <!-- P2: スクロールトゥボトムボタン -->
+  <button class="scroll-to-bottom" id="scrollToBottomBtn" onclick="scrollToBottom()" title="最下部へ">↓</button>
+
   <div class="input-area">
+    <!-- P2: ファイルプレビュー -->
+    <div class="file-preview-list" id="filePreviewList"></div>
+
+    <!-- P2: 隠しファイル入力 -->
+    <input type="file" id="fileInput" style="display:none" multiple onchange="handleFileSelect(event)">
+    <input type="file" id="imageInput" style="display:none" accept="image/*" multiple onchange="handleFileSelect(event)">
+
     <div class="input-wrap">
       <div class="input-row">
         <textarea class="chat-input" id="chatInput" rows="1"
           placeholder="Ask anything… try 'Write me a React component' or 'Analyze my data'"
-          onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          onkeydown="handleKey(event)" oninput="handleInputChange(this)"></textarea>
         <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
       </div>
       <div class="input-footer">
+        <!-- P3: 文字数カウンター -->
         <span class="input-hint"><kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</span>
-        <button class="attach-btn" title="Attach file">📎</button>
-        <button class="attach-btn" title="Upload image">🖼</button>
+        <span class="char-counter" id="charCounter"></span>
+        <button class="attach-btn" title="ファイルを添付" onclick="document.getElementById('fileInput').click()">📎</button>
+        <button class="attach-btn" title="画像をアップロード" onclick="document.getElementById('imageInput').click()">🖼</button>
       </div>
     </div>
     <p class="powered-by">Powered by <span>Claude API</span> · Context-aware · Enterprise-grade security</p>
@@ -1236,22 +1385,55 @@ function markdownToHtml(text) {
   return '<div class="md-p">' + html + '</div>';
 }
 
-// Build sidebar
-function buildSidebar() {
+// ═══════════════════ P1: BUILD SIDEBAR (with search + delete) ═══════════════════
+function buildSidebar(query = '') {
   const list = document.getElementById('convList');
   list.innerHTML = '';
-  CONVERSATIONS.forEach(c => {
+  const q = query.toLowerCase().trim();
+  const filtered = q ? CONVERSATIONS.filter(c => c.title.toLowerCase().includes(q)) : CONVERSATIONS;
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="sb-no-results">一致する会話が見つかりません</div>';
+    return;
+  }
+
+  filtered.forEach(c => {
     const el = document.createElement('div');
     el.className = 'conv-item' + (c.id === activeId ? ' active' : '');
-    el.onclick = () => loadConv(c.id);
+    el.onclick = (e) => { if (!e.target.classList.contains('conv-delete')) loadConv(c.id); };
     el.innerHTML = `
       <div class="conv-title">${c.title}</div>
       <div class="conv-meta">
         <span class="conv-tag tag-${c.tag}">${c.tag}</span>
         <span>${c.time}</span>
-      </div>`;
+      </div>
+      <button class="conv-delete" title="この会話を削除" onclick="deleteConv(${c.id}, event)">✕</button>`;
     list.appendChild(el);
   });
+}
+
+// P1: 会話検索フィルター
+function filterConvs(query) {
+  buildSidebar(query);
+}
+
+// P1: 会話削除
+function deleteConv(id, event) {
+  event.stopPropagation();
+  const conv = CONVERSATIONS.find(c => c.id === id);
+  if (!conv) return;
+  if (!confirm(`「${conv.title}」を削除しますか？`)) return;
+  const idx = CONVERSATIONS.findIndex(c => c.id === id);
+  if (idx !== -1) CONVERSATIONS.splice(idx, 1);
+  saveConversations();
+  // If deleted active conversation, show next one or empty
+  if (activeId === id) {
+    if (CONVERSATIONS.length > 0) loadConv(CONVERSATIONS[0].id);
+    else showEmpty();
+  } else {
+    buildSidebar(document.getElementById('convSearch').value);
+  }
+  showToast('会話を削除しました');
 }
 
 // Render conversation
@@ -1269,7 +1451,34 @@ function loadConv(id) {
     else if (m.apiText) currentMessages.push({ role: 'assistant', content: m.apiText });
   });
   document.getElementById('messages').scrollTop = 9999;
-  buildSidebar();
+  buildSidebar(document.getElementById('convSearch').value);
+  updateTokenCount();
+}
+
+// P1: トークンカウント更新（文字数÷4の近似）
+function updateTokenCount() {
+  const conv = CONVERSATIONS.find(c => c.id === activeId);
+  if (!conv) {
+    document.getElementById('tokenCount').textContent = '0 tokens';
+    document.getElementById('tokenFill').style.width = '0%';
+    return;
+  }
+  let totalChars = 0;
+  conv.msgs.forEach(m => {
+    if (m.text) totalChars += m.text.length;
+    if (m.apiText) totalChars += m.apiText.length;
+    else if (m.html) totalChars += (new DOMParser().parseFromString(m.html,'text/html').body.textContent || '').length;
+  });
+  const approxTokens = Math.round(totalChars / 4);
+  const maxTokens = 128000;
+  const pct = Math.min((approxTokens / maxTokens) * 100, 100);
+  const countEl = document.getElementById('tokenCount');
+  const fillEl = document.getElementById('tokenFill');
+  countEl.textContent = approxTokens.toLocaleString() + ' tokens';
+  fillEl.style.width = pct + '%';
+  // Color warning at 80%
+  countEl.style.color = pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--yellow)' : '';
+  fillEl.style.background = pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--yellow)' : '';
 }
 
 function renderMsg(m, animate) {
@@ -1420,6 +1629,7 @@ async function sendMessage() {
       saveConversations();
 
       renderMsg(aiMsg, true);
+      updateTokenCount();
     } catch(e) {
       const typingEl = document.getElementById(typingId);
       if (typingEl) typingEl.remove();
@@ -1434,6 +1644,7 @@ async function sendMessage() {
       const aiMsg = { role: 'ai', html: AI_RESPONSES.default.html };
       if (conv) conv.msgs.push(aiMsg);
       renderMsg(aiMsg, true);
+      updateTokenCount();
     }, 400);
   }
 }
@@ -1642,10 +1853,215 @@ function shareConv() {
     .catch(() => showToast('🔗 共有機能はHTTPSが必要です'));
 }
 
+// ═══════════════════ P2: USER MENU ═══════════════════
+function toggleUserMenu() {
+  const menu = document.getElementById('userMenu');
+  menu.classList.toggle('open');
+  if (menu.classList.contains('open')) {
+    setTimeout(() => document.addEventListener('click', closeUserMenuOutside, { once: true }), 0);
+  }
+}
+function closeUserMenu() {
+  document.getElementById('userMenu').classList.remove('open');
+}
+function closeUserMenuOutside(e) {
+  const menu = document.getElementById('userMenu');
+  const user = document.querySelector('.sb-user');
+  if (!user.contains(e.target)) menu.classList.remove('open');
+}
+function exportAllConvs() {
+  let md = `# Nova AI — 全会話エクスポート\n\nエクスポート日時: ${new Date().toLocaleString('ja-JP')}\n\n`;
+  CONVERSATIONS.forEach(conv => {
+    md += `---\n\n## ${conv.title}\n\n`;
+    conv.msgs.forEach(m => {
+      if (m.role === 'user') md += `**You:** ${m.text}\n\n`;
+      else {
+        const text = m.apiText || (m.html ? new DOMParser().parseFromString(m.html,'text/html').body.textContent : '');
+        md += `**Nova AI:** ${text}\n\n`;
+      }
+    });
+  });
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'nova-ai-all-conversations.md'; a.click();
+  URL.revokeObjectURL(url);
+  showToast('📦 全会話をエクスポートしました');
+}
+function clearAllConvs() {
+  if (!confirm('新規作成したすべての会話を削除しますか？\n（デモ会話は残ります）')) return;
+  const toRemove = CONVERSATIONS.filter(c => c.id > 4);
+  toRemove.forEach(c => {
+    const idx = CONVERSATIONS.findIndex(x => x.id === c.id);
+    if (idx !== -1) CONVERSATIONS.splice(idx, 1);
+  });
+  localStorage.removeItem('nova_conversations');
+  if (activeId && activeId > 4) loadConv(CONVERSATIONS[0].id);
+  else buildSidebar();
+  showToast('🗑 新規会話をすべて削除しました');
+}
+function logoutUser() {
+  if (!confirm('ログアウトしますか？')) return;
+  document.getElementById('loginOverlay').style.display = 'flex';
+}
+
+// ═══════════════════ P2: FILE ATTACHMENT ═══════════════════
+let attachedFiles = [];
+
+function handleFileSelect(event) {
+  const files = Array.from(event.target.files);
+  files.forEach(file => {
+    if (attachedFiles.find(f => f.name === file.name && f.size === file.size)) return;
+    attachedFiles.push(file);
+  });
+  event.target.value = ''; // Reset input
+  renderFilePreview();
+}
+
+function renderFilePreview() {
+  const list = document.getElementById('filePreviewList');
+  list.innerHTML = '';
+  attachedFiles.forEach((file, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'file-chip';
+    if (file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file);
+      chip.innerHTML = `<img class="file-chip-img" src="${url}"><span class="file-chip-name">${file.name}</span><button class="file-chip-remove" onclick="removeFile(${idx})">✕</button>`;
+    } else {
+      const icon = file.name.endsWith('.pdf') ? '📄' : file.name.endsWith('.csv') ? '📊' : '📎';
+      chip.innerHTML = `<span>${icon}</span><span class="file-chip-name">${file.name}</span><button class="file-chip-remove" onclick="removeFile(${idx})">✕</button>`;
+    }
+    list.appendChild(chip);
+  });
+}
+
+function removeFile(idx) {
+  attachedFiles.splice(idx, 1);
+  renderFilePreview();
+}
+
+// ═══════════════════ P2: INLINE TITLE EDIT ═══════════════════
+function startTitleEdit() {
+  if (!activeId) return;
+  const titleEl = document.getElementById('chatTitle');
+  const currentTitle = titleEl.textContent;
+  const input = document.createElement('input');
+  input.className = 'chat-title-input';
+  input.value = currentTitle;
+  input.style.width = Math.max(input.value.length * 9, 120) + 'px';
+  titleEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  const save = () => {
+    const newTitle = input.value.trim() || currentTitle;
+    const conv = CONVERSATIONS.find(c => c.id === activeId);
+    if (conv) { conv.title = newTitle; saveConversations(); }
+    const span = document.createElement('span');
+    span.id = 'chatTitle';
+    span.className = 'chat-title';
+    span.textContent = newTitle;
+    span.title = 'ダブルクリックで編集';
+    span.ondblclick = startTitleEdit;
+    input.replaceWith(span);
+    buildSidebar(document.getElementById('convSearch').value);
+  };
+
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); save(); }
+    if (e.key === 'Escape') {
+      const span = document.createElement('span');
+      span.id = 'chatTitle'; span.className = 'chat-title';
+      span.textContent = currentTitle; span.title = 'ダブルクリックで編集';
+      span.ondblclick = startTitleEdit;
+      input.replaceWith(span);
+    }
+  });
+}
+
+// ═══════════════════ P2: SCROLL TO BOTTOM ═══════════════════
+function handleMsgScroll() {
+  const el = document.getElementById('messages');
+  const btn = document.getElementById('scrollToBottomBtn');
+  const isNearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 100;
+  btn.classList.toggle('visible', !isNearBottom);
+}
+
+function scrollToBottom() {
+  const el = document.getElementById('messages');
+  el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+}
+
+// ═══════════════════ P3: LOGIN VALIDATION ═══════════════════
+function validateAndLogin() {
+  const email = document.getElementById('loginEmail');
+  const password = document.getElementById('loginPassword');
+  const emailErr = document.getElementById('emailError');
+  const passErr = document.getElementById('passwordError');
+  let valid = true;
+
+  // Email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email.value.trim() || !emailRegex.test(email.value)) {
+    emailErr.textContent = '有効なメールアドレスを入力してください';
+    emailErr.classList.add('show');
+    email.classList.add('invalid');
+    valid = false;
+  }
+
+  // Password validation
+  if (password.value.length < 6) {
+    passErr.textContent = 'パスワードは6文字以上で入力してください';
+    passErr.classList.add('show');
+    password.classList.add('invalid');
+    valid = false;
+  }
+
+  if (valid) startApp();
+}
+
+function clearLoginError(errorId, input) {
+  document.getElementById(errorId).classList.remove('show');
+  input.classList.remove('invalid');
+}
+
+// ═══════════════════ P3: CHAR COUNTER ═══════════════════
+const MAX_INPUT_CHARS = 4000;
+
+function handleInputChange(el) {
+  autoResize(el);
+  const len = el.value.length;
+  const counter = document.getElementById('charCounter');
+  if (len === 0) {
+    counter.textContent = '';
+    counter.className = 'char-counter';
+  } else {
+    counter.textContent = `${len} / ${MAX_INPUT_CHARS.toLocaleString()}`;
+    if (len > MAX_INPUT_CHARS * 0.9) counter.className = 'char-counter limit';
+    else if (len > MAX_INPUT_CHARS * 0.7) counter.className = 'char-counter warn';
+    else counter.className = 'char-counter';
+  }
+}
+
+// ═══════════════════ P1: ⌘K KEYBOARD SHORTCUT ═══════════════════
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    showEmpty();
+    document.getElementById('chatInput').focus();
+  }
+  // Escape: close modals/menus
+  if (e.key === 'Escape') {
+    closeSettings();
+    closeUserMenu();
+    document.getElementById('modelDropdown').classList.remove('open');
+  }
+});
+
 function startApp() {
   document.getElementById('loginOverlay').style.display = 'none';
   updateApiStatus();
-  // Show hint if no API key set
   if (!getApiKey()) {
     setTimeout(() => showToast('💡 ⚙ 設定からAPIキーを入力すると、実際のClaudeと会話できます！', 4000), 1000);
   }
